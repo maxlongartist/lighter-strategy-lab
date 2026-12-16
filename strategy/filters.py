@@ -203,7 +203,7 @@ def score_model(model: TCTModel, ctx: ScoringContext) -> ScoredSetup:
     # Manipulation technical: aggressive move opposite the trade direction had no
     # swings on its left side.
     manip_tech = manipulation_technical(
-        ctx.swings_before_move, move_is_up=model.is_long
+        ctx.swings_before_move, move_is_up=not model.is_long
     )
     b4 = manip_timing  # session alignment
 

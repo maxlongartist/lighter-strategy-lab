@@ -96,6 +96,26 @@ class TestConvictionTiers:
         tier, _ = assign_tier(self._m2(), b, m)
         assert tier == 6
 
+    def test_score_model_checks_swings_on_aggressive_move_side(self):
+        model = self._m1()
+        bars = [Bar(t=i, o=80, h=81, l=79, c=80) for i in range(3)]
+        ctx = ScoringContext(
+            bars=bars, swings_before_move=[Swing(index=0, price=90, kind=SwingType.MSH, t=0)],
+            now_utc=dt.datetime(2026, 6, 16, 15, 0),
+            ny_window=(dt.time(13, 30), dt.time(14, 30)),
+            london_window=(dt.time(7, 0), dt.time(8, 0)),
+            sunday_flag=False,
+        )
+        # Long accumulation: aggressive move is down, so prior swing highs are not demand.
+        assert score_model(model, ctx).manipulation.technical is True
+        ctx.swings_before_move = [Swing(index=0, price=70, kind=SwingType.MSL, t=0)]
+        assert score_model(model, ctx).manipulation.technical is False
+        # Short distribution: aggressive move is up, so prior swing highs are supply.
+        model.type = SetupType.M1_DISTRIBUTION
+        assert score_model(model, ctx).manipulation.technical is True
+        ctx.swings_before_move = [Swing(index=0, price=90, kind=SwingType.MSH, t=0)]
+        assert score_model(model, ctx).manipulation.technical is False
+
 
 # --------------------------------------------------------------------------- #
 # B1 RTZ curvature
