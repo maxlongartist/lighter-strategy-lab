@@ -63,17 +63,19 @@ def confluence(now_unix: float, tolerance: float = 0.10) -> CycleConfluence:
     as "near". Default 0.10 = within 10% of the cycle.
     """
     nearest = TRADABLE_CYCLES_DAYS[0]
-    nearest_phase = 1.0
-    for c in TRADABLE_CYCLES_DAYS:
+    nearest_ph = cycle_phase(now_unix, nearest)
+    nearest_dist = min(nearest_ph, 1.0 - nearest_ph)
+    for c in TRADABLE_CYCLES_DAYS[1:]:
         ph = cycle_phase(now_unix, c)
         # Distance to nearest low (phase 0 or 1).
         dist = min(ph, 1.0 - ph)
-        if dist < nearest_phase:
-            nearest_phase = dist
+        if dist < nearest_dist:
+            nearest_dist = dist
+            nearest_ph = ph
             nearest = c
-    near = nearest_phase <= tolerance
+    near = nearest_dist <= tolerance
     return CycleConfluence(near_cycle_low=near, nearest_cycle_days=nearest,
-                           phase=1.0 - nearest_phase)
+                           phase=nearest_ph)
 
 
 def center_line(upper_envelope: float, lower_envelope: float) -> float:

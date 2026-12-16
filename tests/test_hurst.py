@@ -64,3 +64,17 @@ class TestConfluence:
         assert hasattr(c, "near_cycle_low")
         assert hasattr(c, "nearest_cycle_days")
         assert 0 <= c.phase <= 1
+
+    def test_phase_is_zero_at_cycle_low(self):
+        c = confluence(now_unix=0)
+        assert c.near_cycle_low is True
+        assert c.phase == pytest.approx(0.0)
+        assert c.nearest_cycle_days in TRADABLE_CYCLES_DAYS
+
+    def test_phase_matches_cycle_phase_of_nearest_cycle(self):
+        # Pick a time inside the shortest cycle; its phase must be reported as-is.
+        shortest = min(TRADABLE_CYCLES_DAYS)
+        now = 0.25 * shortest * 86400
+        c = confluence(now_unix=now, tolerance=0.0)
+        assert c.phase == pytest.approx(cycle_phase(now, c.nearest_cycle_days))
+        assert 0 <= c.phase <= 1
